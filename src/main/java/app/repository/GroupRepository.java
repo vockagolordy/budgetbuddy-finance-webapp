@@ -1,4 +1,4 @@
-package app.database;
+package app.repository;
 
 import app.model.User;
 import java.util.*;

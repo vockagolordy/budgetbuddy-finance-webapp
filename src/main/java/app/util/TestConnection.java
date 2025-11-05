@@ -1,4 +1,6 @@
-package app.database;
+package app.util;
+
+import app.database.DatabaseConnect;
 
 import java.sql.Connection;
 
