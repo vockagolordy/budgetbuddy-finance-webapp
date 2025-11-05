@@ -30,7 +30,7 @@ CREATE TABLE group_members (
                                UNIQUE (user_id, group_id)
 );
 
---  Таблица целей групп
+--  Таблица целей
 
 CREATE TABLE goals (
                        id SERIAL PRIMARY KEY,
@@ -40,6 +40,10 @@ CREATE TABLE goals (
                        current_amount NUMERIC(12,2) DEFAULT 0,
                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Корректировка: у пользователя без группы тоже может быть цель
+
+ALTER TABLE goals ADD COLUMN user_id INT REFERENCES users(id) ON DELETE CASCADE;
 
 --  Таблица взносов участников
 
