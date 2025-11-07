@@ -13,8 +13,20 @@ public class Goal {
 
     public Goal() {}
 
-    public Goal(int groupId, String name, double targetAmount) {
+    // Конструктор для групповой цели
+    public Goal(Integer groupId, String name, double targetAmount) {
         this.groupId = groupId;
+        this.userId = null;
+        this.name = name;
+        this.targetAmount = targetAmount;
+        this.currentAmount = 0.0;
+        this.createdAt = LocalDateTime.now();
+    }
+
+    // Конструктор для личной цели
+    public Goal(String name, double targetAmount, Integer userId) {
+        this.userId = userId;
+        this.groupId = null;
         this.name = name;
         this.targetAmount = targetAmount;
         this.currentAmount = 0.0;
@@ -25,11 +37,11 @@ public class Goal {
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
-    public int getGroupId() { return groupId; }
-    public void setGroupId(int groupId) { this.groupId = groupId; }
+    public Integer getGroupId() { return groupId; }
+    public void setGroupId(Integer groupId) { this.groupId = groupId; }
 
-    public int getUserId() { return userId; }
-    public void setUserId(int groupId) { this.userId = userId; }
+    public Integer getUserId() { return userId; }
+    public void setUserId(Integer userId) { this.userId = userId; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
