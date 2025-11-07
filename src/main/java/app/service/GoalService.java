@@ -6,7 +6,6 @@ import app.repository.GoalRepository;
 import app.repository.ContributionRepository;
 import app.repository.GroupMemberRepository;
 import java.util.List;
-import java.util.Optional;
 
 public class GoalService {
     private final GoalRepository goalRepository;
@@ -22,18 +21,12 @@ public class GoalService {
     }
 
     public Goal createPersonalGoal(int userId, String name, double targetAmount) {
-        Goal goal = new Goal();
-        goal.setUserId(userId);
-        goal.setName(name);
-        goal.setTargetAmount(targetAmount);
+        Goal goal = new Goal(name, targetAmount, userId);
         return goalRepository.save(goal);
     }
 
     public Goal createGroupGoal(int groupId, String name, double targetAmount) {
-        Goal goal = new Goal();
-        goal.setGroupId(groupId);
-        goal.setName(name);
-        goal.setTargetAmount(targetAmount);
+        Goal goal = new Goal(groupId, name, targetAmount);
         return goalRepository.save(goal);
     }
 
@@ -44,16 +37,17 @@ public class GoalService {
     public List<Goal> getGroupGoals(int userId) {
         return groupMemberRepository.findByUserId(userId).stream()
                 .map(member -> goalRepository.findByGroupIdSingle(member.getGroupId()))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+                .filter(goal -> goal != null)
                 .toList();
     }
 
     public Contribution contributeToGoal(int goalId, int userId, double amount) {
-        Goal goal = goalRepository.findById(goalId)
-                .orElseThrow(() -> new IllegalArgumentException("Goal not found"));
+        Goal goal = goalRepository.findById(goalId);
+        if (goal == null) {
+            throw new IllegalArgumentException("Goal not found");
+        }
 
-        if (goal.getGroupId() != null) {
+        if (goal.isGroupGoal()) {
             boolean isMember = groupMemberRepository.existsByUserAndGroup(userId, goal.getGroupId());
             if (!isMember) {
                 throw new SecurityException("User is not a member of the group");
@@ -65,14 +59,7 @@ public class GoalService {
         }
 
         Contribution contribution = new Contribution(goalId, userId, amount);
-        Contribution savedContribution = contributionRepository.save(contribution);
-
-        if (savedContribution != null) {
-            double totalContributions = contributionRepository.getTotalContributionsByGoal(goalId);
-            goalRepository.updateCurrentAmount(goalId, totalContributions);
-        }
-
-        return savedContribution;
+        return contributionRepository.save(contribution);
     }
 
     public List<Object[]> getContributionStats(int goalId) {
@@ -80,12 +67,14 @@ public class GoalService {
     }
 
     public double getGoalProgress(int goalId) {
-        Goal goal = goalRepository.findById(goalId)
-                .orElseThrow(() -> new IllegalArgumentException("Goal not found"));
+        Goal goal = goalRepository.findById(goalId);
+        if (goal == null) {
+            throw new IllegalArgumentException("Goal not found");
+        }
         return goal.getProgressPercentage();
     }
 
-    public Optional<Goal> getGoalById(int goalId) {
+    public Goal getGoalById(int goalId) {
         return goalRepository.findById(goalId);
     }
 

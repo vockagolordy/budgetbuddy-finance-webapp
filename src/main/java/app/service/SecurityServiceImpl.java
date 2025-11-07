@@ -1,6 +1,7 @@
 package app.service;
 
 import app.exception.AuthenticationException;
+import app.model.Session;
 import app.model.User;
 import app.repository.UserRepository;
 import app.repository.SessionRepository;
@@ -77,7 +78,7 @@ public class SecurityServiceImpl implements SecurityService {
 
     @Override
     public User getUser(String sessionId) {
-        var session = sessionRepository.findBySessionId(sessionId);
+        Session session = sessionRepository.findBySessionId(sessionId);
         if (session == null || session.getExpireAt().isBefore(LocalDateTime.now())) {
             throw new AuthenticationException("Сессия недействительна");
         }
