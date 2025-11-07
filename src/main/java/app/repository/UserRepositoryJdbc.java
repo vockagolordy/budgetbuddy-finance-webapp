@@ -6,22 +6,22 @@ import app.database.DatabaseConnect;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class UserRepositoryJdbc implements UserRepository {
 
     @Override
     public User save(User user) {
-        String sql = "INSERT INTO users (name, email, password, balance, created_at) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password_hash, salt, balance, created_at) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnect.get();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, user.getName());
             stmt.setString(2, user.getEmail());
-            stmt.setString(3, user.getPassword());
-            stmt.setDouble(4, user.getBalance());
-            stmt.setTimestamp(5, Timestamp.valueOf(user.getCreatedAt()));
+            stmt.setString(3, user.getPasswordHash());
+            stmt.setString(4, user.getSalt());
+            stmt.setDouble(5, user.getBalance());
+            stmt.setTimestamp(6, Timestamp.valueOf(user.getCreatedAt()));
 
             int affectedRows = stmt.executeUpdate();
             if (affectedRows > 0) {
@@ -39,7 +39,7 @@ public class UserRepositoryJdbc implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(int id) {
+    public User findById(int id) {
         String sql = "SELECT * FROM users WHERE id = ?";
 
         try (Connection conn = DatabaseConnect.get();
@@ -48,17 +48,17 @@ public class UserRepositoryJdbc implements UserRepository {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToUser(rs));
+                    return mapResultSetToUser(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override
-    public Optional<User> findByEmail(String email) {
+    public User findByEmail(String email) {
         String sql = "SELECT * FROM users WHERE email = ?";
 
         try (Connection conn = DatabaseConnect.get();
@@ -67,13 +67,13 @@ public class UserRepositoryJdbc implements UserRepository {
             stmt.setString(1, email);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToUser(rs));
+                    return mapResultSetToUser(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override
@@ -96,16 +96,17 @@ public class UserRepositoryJdbc implements UserRepository {
 
     @Override
     public boolean update(User user) {
-        String sql = "UPDATE users SET name = ?, email = ?, password = ?, balance = ? WHERE id = ?";
+        String sql = "UPDATE users SET name = ?, email = ?, password_hash = ?, salt = ?, balance = ? WHERE id = ?";
 
         try (Connection conn = DatabaseConnect.get();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, user.getName());
             stmt.setString(2, user.getEmail());
-            stmt.setString(3, user.getPassword());
-            stmt.setDouble(4, user.getBalance());
-            stmt.setInt(5, user.getId());
+            stmt.setString(3, user.getPasswordHash());
+            stmt.setString(4, user.getSalt());
+            stmt.setDouble(5, user.getBalance());
+            stmt.setInt(6, user.getId());
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -167,7 +168,8 @@ public class UserRepositoryJdbc implements UserRepository {
         user.setId(rs.getInt("id"));
         user.setName(rs.getString("name"));
         user.setEmail(rs.getString("email"));
-        user.setPassword(rs.getString("password"));
+        user.setPasswordHash(rs.getString("password_hash"));
+        user.setSalt(rs.getString("salt"));
         user.setBalance(rs.getDouble("balance"));
         user.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         return user;

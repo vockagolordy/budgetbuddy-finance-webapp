@@ -1,3 +1,11 @@
+-- Таблица сессий
+
+CREATE TABLE sessions (
+                          session_id VARCHAR(50) PRIMARY KEY,
+                          user_id INT REFERENCES users(id) ON DELETE CASCADE,
+                          expire_at TIMESTAMP NOT NULL
+);
+
 --  Таблица пользователей
 
 CREATE TABLE users (
@@ -8,6 +16,13 @@ CREATE TABLE users (
                        balance NUMERIC(12,2) DEFAULT 0,
                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Добавление полей для безопасного хранения паролей
+
+ALTER TABLE users
+    ADD COLUMN password_hash VARCHAR(255) NOT NULL,
+    ADD COLUMN salt VARCHAR(100) NOT NULL;
+ALTER TABLE users DROP COLUMN password; --  Удаление старого поля password (после миграции данных)
 
 --  Таблица групп
 
@@ -88,11 +103,11 @@ CREATE TRIGGER trg_update_goal_progress
 --  Тестовые данные
 
 -- Пользователи
-INSERT INTO users (name, email, password, balance)
+INSERT INTO users (name, email, password_hash, salt, balance)
 VALUES
-    ('Alice', 'alice@mail.com', '123', 1200.00),
-    ('Bob', 'bob@mail.com', '123', 800.00),
-    ('Charlie', 'charlie@mail.com', '123', 500.00);
+    ('Alice', 'alice@mail.com', 'jGl25bVBBBW96Qi9Te4V37Fnqchz/Eu4qB9vKrRIqRg=', 'salt_alice_123', 1200.00),
+    ('Bob', 'bob@mail.com', '9wLXkNeVQ1AAzrNyUvFty8J2Fr3Rk2x6LQ7W6pW4T2E=', 'salt_bob_456', 800.00),
+    ('Charlie', 'charlie@mail.com', 'v9qP6W2nX8rT1mK7yL4pB0cR3dF5hJ8wE2aN1gM6zQ=', 'salt_charlie_789', 500.00);
 
 -- Группы
 INSERT INTO groups (name, description, created_by)
@@ -110,17 +125,21 @@ VALUES
     (2, 2, 'member');
 
 -- Цели
-INSERT INTO goals (group_id, name, target_amount, current_amount)
+INSERT INTO goals (group_id, user_id, name, target_amount, current_amount)
 VALUES
-    (1, 'Новый проектор', 10000, 2500),
-    (2, 'Поездка в горы', 5000, 1200);
+    (1, NULL, 'Новый проектор', 10000, 2500),
+    (2, NULL, 'Поездка в горы', 5000, 1200),
+    (NULL, 1, 'Новый ноутбук', 1500, 300),
+    (NULL, 2, 'Велосипед', 800, 150);
 
 -- Взносы участников
 INSERT INTO contributions (goal_id, user_id, amount)
 VALUES
     (1, 1, 1000),
     (1, 2, 1500),
-    (2, 2, 1200);
+    (2, 2, 1200),
+    (3, 1, 300),
+    (4, 2, 150);
 
 -- Расходы и доходы пользователей
 INSERT INTO expenses (user_id, type, category, amount, description)
