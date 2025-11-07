@@ -6,7 +6,6 @@ import app.database.DatabaseConnect;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class GoalRepositoryJdbc implements GoalRepository {
 
@@ -40,7 +39,7 @@ public class GoalRepositoryJdbc implements GoalRepository {
     }
 
     @Override
-    public Optional<Goal> findById(int id) {
+    public Goal findById(int id) {
         String sql = "SELECT * FROM goals WHERE id = ?";
 
         try (Connection conn = DatabaseConnect.get();
@@ -49,13 +48,13 @@ public class GoalRepositoryJdbc implements GoalRepository {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToGoal(rs));
+                    return mapResultSetToGoal(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override
@@ -117,7 +116,7 @@ public class GoalRepositoryJdbc implements GoalRepository {
     }
 
     @Override
-    public Optional<Goal> findByGroupIdSingle(int groupId) {
+    public Goal findByGroupIdSingle(int groupId) {
         String sql = "SELECT * FROM goals WHERE group_id = ? LIMIT 1";
 
         try (Connection conn = DatabaseConnect.get();
@@ -126,13 +125,13 @@ public class GoalRepositoryJdbc implements GoalRepository {
             stmt.setInt(1, groupId);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToGoal(rs));
+                    return mapResultSetToGoal(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override

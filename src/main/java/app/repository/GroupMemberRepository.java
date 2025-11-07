@@ -2,12 +2,11 @@ package app.repository;
 
 import app.model.GroupMember;
 import java.util.List;
-import java.util.Optional;
 
 public interface GroupMemberRepository {
     GroupMember save(GroupMember groupMember);
-    Optional<GroupMember> findById(int id);
-    Optional<GroupMember> findByUserAndGroup(int userId, int groupId);
+    GroupMember findById(int id);
+    GroupMember findByUserAndGroup(int userId, int groupId);
     List<GroupMember> findAll();
     List<GroupMember> findByUserId(int userId);
     List<GroupMember> findByGroupId(int groupId);
@@ -16,6 +15,8 @@ public interface GroupMemberRepository {
     boolean delete(int id);
     boolean deleteByUserAndGroup(int userId, int groupId);
     boolean existsByUserAndGroup(int userId, int groupId);
+    boolean update(GroupMember groupMember);
+    void deleteByGroupAndUser(int groupId, int userId);
     int countByGroupId(int groupId);
-    Optional<GroupMember> getOldestMemberAfterCreator(int groupId); // Для передачи прав при пропаже креатора
+    GroupMember getOldestMemberAfterCreator(int groupId);
 }

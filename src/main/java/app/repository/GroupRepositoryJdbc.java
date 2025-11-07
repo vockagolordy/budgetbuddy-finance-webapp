@@ -6,7 +6,6 @@ import app.database.DatabaseConnect;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class GroupRepositoryJdbc implements GroupRepository {
 
@@ -38,7 +37,7 @@ public class GroupRepositoryJdbc implements GroupRepository {
     }
 
     @Override
-    public Optional<Group> findById(int id) {
+    public Group findById(int id) {
         String sql = "SELECT * FROM groups WHERE id = ?";
 
         try (Connection conn = DatabaseConnect.get();
@@ -47,13 +46,13 @@ public class GroupRepositoryJdbc implements GroupRepository {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToGroup(rs));
+                    return mapResultSetToGroup(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override

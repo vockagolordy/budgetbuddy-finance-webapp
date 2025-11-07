@@ -6,7 +6,6 @@ import app.database.DatabaseConnect;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
 
@@ -38,7 +37,7 @@ public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
     }
 
     @Override
-    public Optional<GroupMember> findById(int id) {
+    public GroupMember findById(int id) {
         String sql = "SELECT * FROM group_members WHERE id = ?";
 
         try (Connection conn = DatabaseConnect.get();
@@ -47,17 +46,17 @@ public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToGroupMember(rs));
+                    return mapResultSetToGroupMember(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override
-    public Optional<GroupMember> findByUserAndGroup(int userId, int groupId) {
+    public GroupMember findByUserAndGroup(int userId, int groupId) {
         String sql = "SELECT * FROM group_members WHERE user_id = ? AND group_id = ?";
 
         try (Connection conn = DatabaseConnect.get();
@@ -67,13 +66,13 @@ public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
             stmt.setInt(2, groupId);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToGroupMember(rs));
+                    return mapResultSetToGroupMember(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     @Override
@@ -222,6 +221,41 @@ public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
     }
 
     @Override
+    public boolean update(GroupMember groupMember) {
+        String sql = "UPDATE group_members SET user_id = ?, group_id = ?, role = ?, joined_at = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnect.get();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, groupMember.getUserId());
+            stmt.setInt(2, groupMember.getGroupId());
+            stmt.setString(3, groupMember.getRole());
+            stmt.setTimestamp(4, Timestamp.valueOf(groupMember.getJoinedAt()));
+            stmt.setInt(5, groupMember.getId());
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public void deleteByGroupAndUser(int groupId, int userId) {
+        String sql = "DELETE FROM group_members WHERE group_id = ? AND user_id = ?";
+
+        try (Connection conn = DatabaseConnect.get();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, groupId);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
     public int countByGroupId(int groupId) {
         String sql = "SELECT COUNT(*) as member_count FROM group_members WHERE group_id = ?";
 
@@ -241,7 +275,7 @@ public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
     }
 
     @Override
-    public Optional<GroupMember> getOldestMemberAfterCreator(int groupId) {
+    public GroupMember getOldestMemberAfterCreator(int groupId) {
         String sql = """
             SELECT * FROM group_members 
             WHERE group_id = ? AND role != 'creator' 
@@ -255,13 +289,13 @@ public class GroupMemberRepositoryJdbc implements GroupMemberRepository {
             stmt.setInt(1, groupId);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapResultSetToGroupMember(rs));
+                    return mapResultSetToGroupMember(rs);
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return Optional.empty();
+        return null;
     }
 
     private GroupMember mapResultSetToGroupMember(ResultSet rs) throws SQLException {
