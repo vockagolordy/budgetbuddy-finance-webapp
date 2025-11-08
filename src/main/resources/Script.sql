@@ -49,7 +49,7 @@ CREATE TABLE group_members (
 
 CREATE TABLE goals (
                        id SERIAL PRIMARY KEY,
-                       group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+                       group_id INT REFERENCES groups(id) ON DELETE CASCADE,
                        name VARCHAR(100) NOT NULL,
                        target_amount NUMERIC(12,2) NOT NULL,
                        current_amount NUMERIC(12,2) DEFAULT 0,
@@ -59,6 +59,14 @@ CREATE TABLE goals (
 -- Корректировка: у пользователя без группы тоже может быть цель
 
 ALTER TABLE goals ADD COLUMN user_id INT REFERENCES users(id) ON DELETE CASCADE;
+
+-- Проверка, что хотя бы одно поле заполнено
+
+ALTER TABLE goals
+    ADD CONSTRAINT chk_goal_owner CHECK (
+        (group_id IS NOT NULL AND user_id IS NULL) OR
+        (group_id IS NULL AND user_id IS NOT NULL)
+        );
 
 --  Таблица взносов участников
 
@@ -83,7 +91,6 @@ CREATE TABLE expenses (
 );
 
 --  Триггер: обновление суммы цели при добавлении нового взноса
-
 
 CREATE OR REPLACE FUNCTION update_goal_progress()
     RETURNS TRIGGER AS $$
