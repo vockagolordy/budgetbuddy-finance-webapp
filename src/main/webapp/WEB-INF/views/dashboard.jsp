@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<c:import url="layout/header.jsp"/>
+<c:import url="/WEB-INF/views/layout/header.jsp"/>
 
 <div class="container mt-4">
     <h1>Добро пожаловать, ${currentUser.name}!</h1>
@@ -42,7 +42,7 @@
     </div>
 
     <div class="row mt-4">
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-6 mb-4">
             <div class="card">
                 <div class="card-header">
                     <h5 class="card-title mb-0">Мои цели</h5>
@@ -70,7 +70,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-6 mb-4">
             <div class="card">
                 <div class="card-header">
                     <h5 class="card-title mb-0">Мои группы</h5>
@@ -96,6 +96,6 @@
     </div>
 </div>
 
-<c:import url="layout/footer.jsp"/>
+<c:import url="/WEB-INF/views/layout/footer.jsp"/>
 </body>
 </html>

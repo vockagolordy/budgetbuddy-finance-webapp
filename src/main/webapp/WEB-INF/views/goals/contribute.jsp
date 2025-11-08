@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<c:import url="../layout/header.jsp"/>
+<c:import url="/WEB-INF/views/layout/header.jsp"/>
 
 <div class="container mt-4">
     <div class="row justify-content-center">
@@ -31,10 +31,7 @@
                             </div>
                             <div class="d-flex justify-content-between text-muted">
                                 <span>Собрано: ${goal.currentAmount} ₽</span>
-                                <span>Цель: ${goal.targetAmount} ₽</span>
-                            </div>
-                            <div class="mt-2">
-                                <small class="text-muted">Осталось собрать: ${goal.remainingAmount} ₽</small>
+                                <span>Осталось собрать: ${goal.remainingAmount} ₽</span>
                             </div>
                         </div>
 
@@ -73,6 +70,6 @@
     </div>
 </div>
 
-<c:import url="../layout/footer.jsp"/>
+<c:import url="/WEB-INF/views/layout/footer.jsp"/>
 </body>
 </html>

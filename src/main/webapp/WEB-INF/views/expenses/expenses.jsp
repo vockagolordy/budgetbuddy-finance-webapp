@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<c:import url="../layout/header.jsp"/>
+<c:import url="/WEB-INF/views/layout/header.jsp"/>
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -18,7 +18,7 @@
     </div>
 
     <div class="row mb-4">
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-4 mb-4">
             <div class="card text-white bg-primary">
                 <div class="card-body">
                     <h5 class="card-title">Баланс</h5>
@@ -26,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-4 mb-4">
             <div class="card text-white bg-success">
                 <div class="card-body">
                     <h5 class="card-title">Доходы</h5>
@@ -34,7 +34,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-4 mb-4">
             <div class="card text-white bg-danger">
                 <div class="card-body">
                     <h5 class="card-title">Расходы</h5>
@@ -75,6 +75,6 @@
     </div>
 </div>
 
-<c:import url="../layout/footer.jsp"/>
+<c:import url="/WEB-INF/views/layout/footer.jsp"/>
 </body>
 </html>

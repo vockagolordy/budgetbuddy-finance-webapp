@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<c:import url="../layout/header.jsp"/>
+<c:import url="/WEB-INF/views/layout/header.jsp"/>
 
 <div class="container mt-4">
     <div class="row justify-content-center">
@@ -55,6 +55,6 @@
     </div>
 </div>
 
-<c:import url="../layout/footer.jsp"/>
+<c:import url="/WEB-INF/views/layout/footer.jsp"/>
 </body>
 </html>
