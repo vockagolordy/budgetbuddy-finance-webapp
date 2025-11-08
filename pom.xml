@@ -2,7 +2,7 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.example</groupId>
-  <artifactId>budgetbuddy</artifactId>
+  <artifactId>budget-app</artifactId>
   <packaging>war</packaging>
   <version>1.0-SNAPSHOT</version>
   <name>budgetbuddy Maven Webapp</name>
@@ -41,7 +41,7 @@
       </dependency>
   </dependencies>
   <build>
-    <finalName>budgetbuddy</finalName>
+    <finalName>budget-app</finalName>
       <plugins>
           <plugin>
               <groupId>org.apache.maven.plugins</groupId>
