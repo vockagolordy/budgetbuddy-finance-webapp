@@ -3,26 +3,35 @@ package app.service;
 import app.model.Group;
 import app.model.GroupMember;
 import app.model.Goal;
+import app.model.User;
 import app.repository.GroupRepository;
 import app.repository.GroupMemberRepository;
 import app.repository.GoalRepository;
+import app.repository.UserRepository;
 import java.util.List;
 
 public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final GoalRepository goalRepository;
+    private final UserRepository userRepository;
 
     public GroupService(GroupRepository groupRepository,
                         GroupMemberRepository groupMemberRepository,
-                        GoalRepository goalRepository) {
+                        GoalRepository goalRepository,
+                        UserRepository userRepository) {
         this.groupRepository = groupRepository;
         this.groupMemberRepository = groupMemberRepository;
         this.goalRepository = goalRepository;
+        this.userRepository = userRepository;
     }
 
     public Group createGroup(String name, String description, int creatorId) {
-        Group group = new Group(name, description, creatorId);
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Название группы не может быть пустым");
+        }
+
+        Group group = new Group(name.trim(), description, creatorId);
         Group savedGroup = groupRepository.save(group);
 
         GroupMember creatorMember = new GroupMember(creatorId, savedGroup.getId(), "creator");
@@ -38,6 +47,19 @@ public class GroupService {
         }
     }
 
+    public void addMemberByEmail(int groupId, String email, String role) {
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            throw new IllegalArgumentException("Пользователь с email " + email + " не найден");
+        }
+
+        if (groupMemberRepository.existsByUserAndGroup(user.getId(), groupId)) {
+            throw new IllegalArgumentException("Пользователь уже является участником группы");
+        }
+
+        addMemberToGroup(groupId, user.getId(), role);
+    }
+
     public void removeMemberFromGroup(int groupId, int userId) {
         GroupMember member = groupMemberRepository.findByUserAndGroup(userId, groupId);
         if (member != null) {
@@ -47,6 +69,22 @@ public class GroupService {
                 groupMemberRepository.delete(member.getId());
             }
         }
+    }
+
+    public boolean deleteGroup(int groupId) {
+        Group group = groupRepository.findById(groupId);
+        if (group == null) {
+            return false;
+        }
+
+        goalRepository.deleteByGroupId(groupId);
+
+        List<GroupMember> members = groupMemberRepository.findByGroupId(groupId);
+        for (GroupMember member : members) {
+            groupMemberRepository.delete(member.getId());
+        }
+
+        return groupRepository.delete(groupId);
     }
 
     public List<Group> getUserGroups(int userId) {
@@ -72,8 +110,7 @@ public class GroupService {
             groupMemberRepository.updateRole(newOwner.getUserId(), groupId, "creator");
             groupMemberRepository.deleteByUserAndGroup(currentOwnerId, groupId);
         } else {
-            goalRepository.deleteByGroupId(groupId);
-            groupRepository.delete(groupId);
+            deleteGroup(groupId);
         }
     }
 

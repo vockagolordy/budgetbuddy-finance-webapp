@@ -1,8 +1,7 @@
 package app.listener;
 
 import app.repository.*;
-import app.service.SecurityService;
-import app.service.SecurityServiceImpl;
+import app.service.*;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
@@ -21,9 +20,20 @@ public class AppContextListener implements ServletContextListener {
         ExpenseRepository expenseRepository = new ExpenseRepositoryJdbc();
 
         SecurityService securityService = new SecurityServiceImpl(userRepository, sessionRepository);
+        UserService userService = new UserService(userRepository);
+        GroupService groupService = new GroupService(groupRepository, groupMemberRepository, goalRepository, userRepository);
+        GoalService goalService = new GoalService(goalRepository, contributionRepository, groupMemberRepository);
+        ContributionService contributionService = new ContributionService(contributionRepository);
+        ExpenseService expenseService = new ExpenseService(expenseRepository);
 
         var ctx = sce.getServletContext();
         ctx.setAttribute("securityService", securityService);
+        ctx.setAttribute("userService", userService);
+        ctx.setAttribute("groupService", groupService);
+        ctx.setAttribute("goalService", goalService);
+        ctx.setAttribute("contributionService", contributionService);
+        ctx.setAttribute("expenseService", expenseService);
+
         ctx.setAttribute("userRepository", userRepository);
         ctx.setAttribute("sessionRepository", sessionRepository);
         ctx.setAttribute("groupRepository", groupRepository);
