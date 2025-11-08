@@ -27,9 +27,9 @@ public class ExpenseServlet extends HttpServlet {
         if (pathInfo == null || pathInfo.equals("/")) {
             List<Expense> expenses = expenseService.getUserExpenses(user.getId());
             req.setAttribute("expenses", expenses);
-            req.getRequestDispatcher("/WEB-INF/views/expenses.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/expenses/expenses.jsp").forward(req, resp);
         } else if (pathInfo.equals("/add")) {
-            req.getRequestDispatcher("/WEB-INF/views/add-expense.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/expenses/add-expense.jsp").forward(req, resp);
         }
     }
 

@@ -26,8 +26,24 @@ public class GoalService {
     }
 
     public Goal createGroupGoal(int groupId, String name, double targetAmount) {
+        Goal existingGoal = goalRepository.findByGroupIdSingle(groupId);
+        if (existingGoal != null) {
+            throw new IllegalStateException("У группы уже есть активная цель");
+        }
+
         Goal goal = new Goal(groupId, name, targetAmount);
         return goalRepository.save(goal);
+    }
+
+    public boolean updateGroupGoal(int groupId, String name, double targetAmount) {
+        Goal goal = goalRepository.findByGroupIdSingle(groupId);
+        if (goal == null) {
+            throw new IllegalStateException("У группы нет цели");
+        }
+
+        goal.setName(name);
+        goal.setTargetAmount(targetAmount);
+        return goalRepository.update(goal);
     }
 
     public List<Goal> getPersonalGoals(int userId) {

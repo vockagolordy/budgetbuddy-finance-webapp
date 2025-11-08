@@ -33,17 +33,17 @@ public class GoalServlet extends HttpServlet {
 
             req.setAttribute("personalGoals", personalGoals);
             req.setAttribute("groupGoals", groupGoals);
-            req.getRequestDispatcher("/WEB-INF/views/goals.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/goals/goals.jsp").forward(req, resp);
         } else if (pathInfo.equals("/add")) {
             req.setAttribute("userGroups", groupService.getUserGroups(user.getId()));
-            req.getRequestDispatcher("/WEB-INF/views/add-goal.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/goals/add-goal.jsp").forward(req, resp);
         } else if (pathInfo.startsWith("/contribute/")) {
             try {
                 int goalId = Integer.parseInt(pathInfo.substring(12));
                 Goal goal = goalService.getGoalById(goalId);
                 if (goal != null) {
                     req.setAttribute("goal", goal);
-                    req.getRequestDispatcher("/WEB-INF/views/contribute.jsp").forward(req, resp);
+                    req.getRequestDispatcher("/WEB-INF/views/goals/contribute.jsp").forward(req, resp);
                 } else {
                     resp.sendError(HttpServletResponse.SC_NOT_FOUND);
                 }
@@ -76,6 +76,27 @@ public class GoalServlet extends HttpServlet {
 
             goalService.contributeToGoal(goalId, user.getId(), amount);
             resp.sendRedirect(req.getContextPath() + "/goals");
+        } else if ("createGroupGoal".equals(action)) {
+            int groupId = Integer.parseInt(req.getParameter("groupId"));
+            String name = req.getParameter("name");
+            double targetAmount = Double.parseDouble(req.getParameter("targetAmount"));
+
+            if (groupService.isUserCreatorOfGroup(user.getId(), groupId)) {
+                goalService.createGroupGoal(groupId, name, targetAmount);
+                req.getSession().setAttribute("message", "Цель группы создана");
+            }
+            resp.sendRedirect(req.getContextPath() + "/groups/" + groupId);
+
+        } else if ("updateGroupGoal".equals(action)) {
+            int groupId = Integer.parseInt(req.getParameter("groupId"));
+            String name = req.getParameter("name");
+            double targetAmount = Double.parseDouble(req.getParameter("targetAmount"));
+
+            if (groupService.isUserCreatorOfGroup(user.getId(), groupId)) {
+                goalService.updateGroupGoal(groupId, name, targetAmount);
+                req.getSession().setAttribute("message", "Цель группы обновлена");
+            }
+            resp.sendRedirect(req.getContextPath() + "/groups/" + groupId);
         }
     }
 }

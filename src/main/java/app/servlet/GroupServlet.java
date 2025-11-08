@@ -1,8 +1,10 @@
 package app.servlet;
 
+import app.model.Goal;
 import app.model.Group;
 import app.model.GroupMember;
 import app.model.User;
+import app.repository.GoalRepository;
 import app.service.GroupService;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
@@ -14,10 +16,12 @@ import java.util.List;
 @WebServlet("/groups/*")
 public class GroupServlet extends HttpServlet {
     private GroupService groupService;
+    private GoalRepository goalRepository;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         this.groupService = (GroupService) config.getServletContext().getAttribute("groupService");
+        this.goalRepository = (GoalRepository) config.getServletContext().getAttribute("goalRepository");
     }
 
     @Override
@@ -28,20 +32,22 @@ public class GroupServlet extends HttpServlet {
         if (pathInfo == null || pathInfo.equals("/")) {
             List<Group> userGroups = groupService.getUserGroups(user.getId());
             req.setAttribute("groups", userGroups);
-            req.getRequestDispatcher("/WEB-INF/views/groups.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/groups/groups.jsp").forward(req, resp);
         } else if (pathInfo.equals("/add")) {
-            req.getRequestDispatcher("/WEB-INF/views/add-group.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/groups/add-group.jsp").forward(req, resp);
         } else if (pathInfo.startsWith("/")) {
             try {
                 int groupId = Integer.parseInt(pathInfo.substring(1));
                 Group group = groupService.getGroupById(groupId);
                 if (group != null && groupService.isUserMemberOfGroup(user.getId(), groupId)) {
                     List<GroupMember> members = groupService.getGroupMembers(groupId);
+                    Goal groupGoal = goalRepository.findByGroupIdSingle(groupId);
+                    req.setAttribute("groupGoal", groupGoal);
                     req.setAttribute("group", group);
                     req.setAttribute("members", members);
                     req.setAttribute("isCreator", groupService.isUserCreatorOfGroup(user.getId(), groupId));
                     req.setAttribute("memberCount", groupService.getGroupMemberCount(groupId));
-                    req.getRequestDispatcher("/WEB-INF/views/group-details.jsp").forward(req, resp);
+                    req.getRequestDispatcher("/WEB-INF/views/groups/group-details.jsp").forward(req, resp);
                 } else {
                     resp.sendError(HttpServletResponse.SC_FORBIDDEN);
                 }
