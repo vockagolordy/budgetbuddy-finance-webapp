@@ -5,11 +5,9 @@ import app.model.User;
 import app.service.GoalService;
 import app.service.GroupService;
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 
-@WebFilter("/goals/*")
 public class GoalAccessFilter implements Filter {
     private GoalService goalService;
     private GroupService groupService;

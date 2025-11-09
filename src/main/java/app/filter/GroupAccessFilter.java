@@ -3,11 +3,9 @@ package app.filter;
 import app.model.User;
 import app.service.GroupService;
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 
-@WebFilter("/groups/*")
 public class GroupAccessFilter implements Filter {
     private GroupService groupService;
 
